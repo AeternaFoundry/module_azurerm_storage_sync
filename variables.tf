@@ -20,6 +20,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_syncs : (
+        can(regex("^[0-9a-zA-Z-_. ]*[0-9a-zA-Z-_]$", v.name))
+      )
+    ])
+    error_message = "can only consist of letters, numbers, spaces, and any of the following characters: '.-_' and that does not end with characters: '. '"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_syncs : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -44,11 +52,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_syncs : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_syncs : (
+        v.incoming_traffic_policy == null || (contains(["AllowAllTraffic", "AllowVirtualNetworksOnly"], v.incoming_traffic_policy))
+      )
+    ])
+    error_message = "must be one of: AllowAllTraffic, AllowVirtualNetworksOnly"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_syncs : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
